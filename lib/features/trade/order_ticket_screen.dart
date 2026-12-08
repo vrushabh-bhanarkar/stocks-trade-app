@@ -259,32 +259,41 @@ class _OrderTicketScreenState extends State<OrderTicketScreen> {
                                     children: <Widget>[
                                       Row(
                                         children: <Widget>[
-                                          Text(
-                                            _symbol,
-                                            style: const TextStyle(
-                                              color: AppTheme.textPrimary,
-                                              fontSize: 17,
-                                              fontWeight: FontWeight.w800,
-                                              letterSpacing: -0.3,
+                                          Flexible(
+                                            child: Text(
+                                              _symbol,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                color: AppTheme.textPrimary,
+                                                fontSize: 17,
+                                                fontWeight: FontWeight.w800,
+                                                letterSpacing: -0.3,
+                                              ),
                                             ),
                                           ),
                                           const SizedBox(width: 6),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 6,
-                                              vertical: 2,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: AppTheme.surfaceElevated,
-                                              borderRadius:
-                                                  BorderRadius.circular(5),
-                                            ),
-                                            child: Text(
-                                              'NSE • ${stock.sector}',
-                                              style: const TextStyle(
-                                                color: AppTheme.textSecondary,
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w700,
+                                          Flexible(
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 6,
+                                                vertical: 2,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: AppTheme.surfaceElevated,
+                                                borderRadius:
+                                                    BorderRadius.circular(5),
+                                              ),
+                                              child: Text(
+                                                'NSE • ${stock.sector}',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  color: AppTheme.textSecondary,
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -329,15 +338,20 @@ class _OrderTicketScreenState extends State<OrderTicketScreen> {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: <Widget>[
-                                  Text(
-                                    'Prev Close ${MoneyMath.formatInr(quote.previousClose)}',
-                                    style: AppTheme.tabular.copyWith(
-                                      color: AppTheme.textMuted,
-                                      fontSize: 11,
+                                  Flexible(
+                                    child: Text(
+                                      'Prev Close ${MoneyMath.formatInr(quote.previousClose)}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTheme.tabular.copyWith(
+                                        color: AppTheme.textMuted,
+                                        fontSize: 11,
+                                      ),
                                     ),
                                   ),
+                                  const SizedBox(width: 8),
                                   const Text(
-                                    'Intraday Live Feed',
+                                    'Intraday Feed',
                                     style: TextStyle(
                                       color: AppTheme.textMuted,
                                       fontSize: 11,
@@ -636,14 +650,19 @@ class _OrderTicketScreenState extends State<OrderTicketScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: <Widget>[
-                            const Text(
-                              'Estimated Order Value',
-                              style: TextStyle(
-                                color: AppTheme.textSecondary,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
+                            const Expanded(
+                              child: Text(
+                                'Estimated Order Value',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: AppTheme.textSecondary,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Text(
                               key: const ValueKey<String>(
                                 'projected_order_value',
@@ -792,16 +811,26 @@ class _SummaryLine extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
-        Text(
-          label,
-          style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+          ),
         ),
-        Text(
-          value,
-          style: AppTheme.tabular.copyWith(
-            color: AppTheme.textPrimary,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w600,
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.right,
+            style: AppTheme.tabular.copyWith(
+              color: AppTheme.textPrimary,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],

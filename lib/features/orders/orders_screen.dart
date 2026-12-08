@@ -141,13 +141,18 @@ class OrdersScreen extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: <Widget>[
-                              const Text(
-                                'Total Account Equity (Cash + Holdings)',
-                                style: TextStyle(
-                                  color: AppTheme.textSecondary,
-                                  fontSize: 12,
+                              const Expanded(
+                                child: Text(
+                                  'Total Account Equity',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: AppTheme.textSecondary,
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ),
+                              const SizedBox(width: 8),
                               Text(
                                 MoneyMath.formatInr(totalEquity),
                                 style: AppTheme.tabular.copyWith(

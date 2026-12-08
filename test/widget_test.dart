@@ -177,5 +177,35 @@ void main() {
         expect(find.text('₹1,805.25'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'Renders all tabs without layout overflow on narrow iPhone 375x812 viewport',
+      (tester) async {
+        tester.view.physicalSize = const Size(375, 812);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          TradingApp(
+            persistence: PersistenceService(prefs),
+            marketFeed: feed,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Markets'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Holdings'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Orders'));
+        await tester.pumpAndSettle();
+
+        // Also open Order Ticket on narrow 375x812 viewport
+        await tester.tap(find.text('Trade'));
+        await tester.pumpAndSettle();
+      },
+    );
   });
 }

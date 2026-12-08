@@ -208,15 +208,15 @@ class _LiveQuotePriceBlockState extends State<LiveQuotePriceBlock>
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         SizedBox(
-          width: 48,
-          height: 24,
+          width: widget.compact ? 38 : 46,
+          height: 22,
           child: SparklineChart(
             points: _quote.history,
             isGain: isGain,
             strokeWidth: 1.5,
           ),
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: widget.compact ? 7 : 10),
         priceBlock,
       ],
     );

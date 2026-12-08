@@ -187,16 +187,20 @@ class MarketsScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(18, 2, 18, 8),
             child: Row(
               children: const <Widget>[
-                Text(
-                  'NSE TOP 10',
-                  style: TextStyle(
-                    color: AppTheme.textMuted,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.7,
+                Expanded(
+                  child: Text(
+                    'NSE TOP 10',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppTheme.textMuted,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.7,
+                    ),
                   ),
                 ),
-                Spacer(),
+                SizedBox(width: 8),
                 Text(
                   'TREND  •  LTP / CHANGE',
                   style: TextStyle(
@@ -326,16 +330,20 @@ class _MarketBreadthBar extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                const Text(
-                  'MARKET BREADTH',
-                  style: TextStyle(
-                    color: AppTheme.textMuted,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.7,
+                const Expanded(
+                  child: Text(
+                    'MARKET BREADTH',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppTheme.textMuted,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.7,
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Text(
                   '$gainers Adv',
                   style: AppTheme.tabular.copyWith(
@@ -420,44 +428,20 @@ class _MarketStockRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          Flexible(
-                            child: Text(
-                              stock.symbol,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppTheme.textPrimary,
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -0.2,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 1.5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppTheme.surfaceElevated,
-                              borderRadius: BorderRadius.circular(5),
-                            ),
-                            child: Text(
-                              stock.sector,
-                              style: const TextStyle(
-                                color: AppTheme.textMuted,
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
+                      Text(
+                        stock.symbol,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppTheme.textPrimary,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.2,
+                        ),
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        stock.name,
+                        '${stock.sector} • ${stock.name}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(

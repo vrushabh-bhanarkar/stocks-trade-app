@@ -34,63 +34,75 @@ class WatchlistScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            titleSpacing: 16,
+            titleSpacing: 14,
             title: Row(
+              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Container(
-                  width: 28,
-                  height: 28,
+                  width: 26,
+                  height: 26,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: <Color>[AppTheme.accent, AppTheme.accentIndigo],
                     ),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(7),
                   ),
                   child: const Text(
                     '021',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 10.5,
+                      fontSize: 10,
                       fontWeight: FontWeight.w900,
                       letterSpacing: -0.3,
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
-                const Text('Watchlist'),
+                const SizedBox(width: 8),
+                const Flexible(
+                  child: Text(
+                    'Watchlist',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             ),
             actions: <Widget>[
-              Padding(
-                padding: const EdgeInsets.only(right: 4),
-                child: WalletBalancePill(onTap: onNavigateToOrders),
-              ),
+              WalletBalancePill(onTap: onNavigateToOrders),
               if (active != null)
                 IconButton(
                   tooltip: 'Add stocks',
+                  visualDensity: VisualDensity.compact,
                   onPressed: () =>
                       StockPickerSheet.show(context, watchlistId: active.id),
-                  icon: const Icon(Icons.playlist_add_rounded),
+                  icon: const Icon(Icons.playlist_add_rounded, size: 22),
                 ),
-              IconButton(
-                tooltip: 'New watchlist',
-                onPressed: () => _showWatchlistNameDialog(context),
-                icon: const Icon(Icons.add_rounded),
-              ),
-              if (active != null)
-                PopupMenuButton<String>(
-                  tooltip: 'Watchlist options',
-                  color: AppTheme.surfaceElevated,
-                  onSelected: (action) {
-                    if (action == 'rename') {
-                      _showWatchlistNameDialog(context, existing: active);
-                    } else if (action == 'delete') {
-                      _confirmDeleteWatchlist(context, active);
-                    }
-                  },
-                  itemBuilder: (_) => const <PopupMenuEntry<String>>[
-                    PopupMenuItem<String>(
+              PopupMenuButton<String>(
+                tooltip: 'Watchlist options',
+                color: AppTheme.surfaceElevated,
+                icon: const Icon(Icons.more_vert_rounded, size: 21),
+                onSelected: (action) {
+                  if (action == 'create') {
+                    _showWatchlistNameDialog(context);
+                  } else if (action == 'rename' && active != null) {
+                    _showWatchlistNameDialog(context, existing: active);
+                  } else if (action == 'delete' && active != null) {
+                    _confirmDeleteWatchlist(context, active);
+                  }
+                },
+                itemBuilder: (_) => <PopupMenuEntry<String>>[
+                  const PopupMenuItem<String>(
+                    value: 'create',
+                    child: Row(
+                      children: <Widget>[
+                        Icon(Icons.add_rounded, size: 18),
+                        SizedBox(width: 10),
+                        Text('New watchlist'),
+                      ],
+                    ),
+                  ),
+                  if (active != null) ...<PopupMenuEntry<String>>[
+                    const PopupMenuItem<String>(
                       value: 'rename',
                       child: Row(
                         children: <Widget>[
@@ -100,7 +112,7 @@ class WatchlistScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    PopupMenuItem<String>(
+                    const PopupMenuItem<String>(
                       value: 'delete',
                       child: Row(
                         children: <Widget>[
@@ -118,7 +130,8 @@ class WatchlistScreen extends StatelessWidget {
                       ),
                     ),
                   ],
-                ),
+                ],
+              ),
             ],
           ),
           body: watchlists.isEmpty
@@ -227,12 +240,17 @@ class WatchlistScreen extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                      const Spacer(),
-                                      const Text(
-                                        'Drag handle to reorder • Tap to trade',
-                                        style: TextStyle(
-                                          color: AppTheme.textMuted,
-                                          fontSize: 11.5,
+                                      const SizedBox(width: 8),
+                                      const Expanded(
+                                        child: Text(
+                                          'Drag to reorder • Tap to trade',
+                                          textAlign: TextAlign.right,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: AppTheme.textMuted,
+                                            fontSize: 11.5,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -441,34 +459,36 @@ class _WatchlistStockRow extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(14),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(6, 11, 6, 11),
+              padding: const EdgeInsets.fromLTRB(4, 11, 6, 11),
               child: Row(
                 children: <Widget>[
                   ReorderableDragStartListener(
                     index: index,
                     child: const Padding(
                       padding: EdgeInsets.symmetric(
-                        horizontal: 6,
+                        horizontal: 5,
                         vertical: 8,
                       ),
                       child: Icon(
                         Icons.drag_indicator_rounded,
                         color: AppTheme.textMuted,
-                        size: 18,
+                        size: 17,
                       ),
                     ),
                   ),
-                  StockAvatar(symbol: symbol, size: 36),
-                  const SizedBox(width: 10),
+                  StockAvatar(symbol: symbol, size: 34),
+                  const SizedBox(width: 9),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
                           symbol,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: AppTheme.textPrimary,
-                            fontSize: 14.5,
+                            fontSize: 14,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.2,
                           ),
@@ -480,23 +500,28 @@ class _WatchlistStockRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: AppTheme.textSecondary,
-                            fontSize: 11.5,
+                            fontSize: 11,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   LiveQuotePriceBlock(
                     key: ValueKey<String>('wl_price_${watchlistId}_$symbol'),
                     symbol: symbol,
                     showSparkline: true,
                     compact: true,
                   ),
+                  const SizedBox(width: 2),
                   IconButton(
                     key: ValueKey<String>('remove_${watchlistId}_$symbol'),
                     tooltip: 'Remove $symbol',
-                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 28,
+                      height: 28,
+                    ),
                     onPressed: onRemove,
                     icon: const Icon(
                       Icons.close_rounded,
