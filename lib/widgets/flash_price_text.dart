@@ -5,8 +5,9 @@ import '../core/money/money.dart';
 import '../core/theme/app_theme.dart';
 import '../domain/models/stock_quote.dart';
 import '../state/app_scope.dart';
+import 'sparkline_chart.dart';
 
-/// Displays live LTP, change, and change % for a single [symbol].
+/// Displays live LTP, change, change %, and optional sparkline for [symbol].
 ///
 /// Subscribes directly to `MarketFeed.quoteListenable(symbol)` so only this
 /// price cell rebuilds and flashes when [symbol] ticks.
@@ -15,11 +16,13 @@ class LiveQuotePriceBlock extends StatefulWidget {
     super.key,
     required this.symbol,
     this.showDirectionIcon = false,
+    this.showSparkline = false,
     this.compact = false,
   });
 
   final String symbol;
   final bool showDirectionIcon;
+  final bool showSparkline;
   final bool compact;
 
   @override
@@ -31,16 +34,15 @@ class _LiveQuotePriceBlockState extends State<LiveQuotePriceBlock>
   late final AnimationController _flashController;
   late StockQuote _quote;
   TickDirection _flashDirection = TickDirection.flat;
-  late ValueNotifier<StockQuote>? _attachedListenable;
+  ValueNotifier<StockQuote>? _attachedListenable;
 
   @override
   void initState() {
     super.initState();
     _flashController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 380),
+      duration: const Duration(milliseconds: 420),
     );
-    _attachedListenable = null;
   }
 
   @override
@@ -60,8 +62,8 @@ class _LiveQuotePriceBlockState extends State<LiveQuotePriceBlock>
 
   void _subscribeToSymbol() {
     final feed = AppScope.read(context).marketFeed;
-    final listenable = feed.quoteListenable(widget.symbol)
-        as ValueNotifier<StockQuote>;
+    final listenable =
+        feed.quoteListenable(widget.symbol) as ValueNotifier<StockQuote>;
     if (_attachedListenable == listenable) return;
     _unsubscribe();
     _attachedListenable = listenable;
@@ -108,20 +110,25 @@ class _LiveQuotePriceBlockState extends State<LiveQuotePriceBlock>
       TickDirection.flat => Colors.transparent,
     };
 
-    return Column(
+    final priceBlock = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: <Widget>[
         AnimatedBuilder(
           animation: _flashController,
           builder: (context, child) {
-            final t = 1.0 - Curves.easeOut.transform(_flashController.value);
-            final bgAlpha = (_flashController.isAnimating ? t * 0.28 : 0.0);
+            final t = 1.0 - Curves.easeOutCubic.transform(_flashController.value);
+            final bgAlpha = _flashController.isAnimating ? t * 0.26 : 0.0;
+            final borderAlpha = _flashController.isAnimating ? t * 0.55 : 0.0;
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
               decoration: BoxDecoration(
                 color: flashBaseColor.withValues(alpha: bgAlpha),
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(7),
+                border: Border.all(
+                  color: flashBaseColor.withValues(alpha: borderAlpha),
+                  width: 0.8,
+                ),
               ),
               child: child,
             );
@@ -130,7 +137,7 @@ class _LiveQuotePriceBlockState extends State<LiveQuotePriceBlock>
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               if (widget.showDirectionIcon &&
-                  _quote.lastDirection != TickDirection.flat) ...<Widget>[
+                  _quote.lastDirection != TickDirection.flat)
                 Icon(
                   _quote.lastDirection == TickDirection.up
                       ? Icons.arrow_drop_up_rounded
@@ -140,13 +147,13 @@ class _LiveQuotePriceBlockState extends State<LiveQuotePriceBlock>
                       ? AppTheme.gain
                       : AppTheme.loss,
                 ),
-              ],
               Text(
                 MoneyMath.formatInr(_quote.ltp),
                 style: AppTheme.tabular.copyWith(
                   color: AppTheme.textPrimary,
                   fontSize: widget.compact ? 14.5 : 15.5,
                   fontWeight: FontWeight.w700,
+                  letterSpacing: -0.2,
                 ),
               ),
             ],
@@ -164,28 +171,53 @@ class _LiveQuotePriceBlockState extends State<LiveQuotePriceBlock>
               ),
               style: AppTheme.tabular.copyWith(
                 color: changeColor,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(width: 5),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+              padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 1.5),
               decoration: BoxDecoration(
                 color: isGain ? AppTheme.gainSoft : AppTheme.lossSoft,
                 borderRadius: BorderRadius.circular(5),
+                border: Border.all(
+                  color: changeColor.withValues(alpha: 0.25),
+                  width: 0.6,
+                ),
               ),
               child: Text(
                 MoneyMath.formatPercent(_quote.changePercent),
                 style: AppTheme.tabular.copyWith(
                   color: changeColor,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
           ],
         ),
+      ],
+    );
+
+    if (!widget.showSparkline) {
+      return priceBlock;
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        SizedBox(
+          width: 48,
+          height: 24,
+          child: SparklineChart(
+            points: _quote.history,
+            isGain: isGain,
+            strokeWidth: 1.5,
+          ),
+        ),
+        const SizedBox(width: 10),
+        priceBlock,
       ],
     );
   }

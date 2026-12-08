@@ -13,6 +13,7 @@ class StockQuote {
     required this.lastDirection,
     required this.tickSequence,
     required this.updatedAt,
+    this.history = const <double>[],
   });
 
   final String symbol;
@@ -21,6 +22,9 @@ class StockQuote {
   final TickDirection lastDirection;
   final int tickSequence;
   final DateTime updatedAt;
+
+  /// Recent price points for lightweight sparkline visualization (max 28).
+  final List<double> history;
 
   Decimal get change => ltp - previousClose;
 
@@ -34,6 +38,7 @@ class StockQuote {
     TickDirection? lastDirection,
     int? tickSequence,
     DateTime? updatedAt,
+    List<double>? history,
   }) {
     return StockQuote(
       symbol: symbol,
@@ -42,6 +47,7 @@ class StockQuote {
       lastDirection: lastDirection ?? this.lastDirection,
       tickSequence: tickSequence ?? this.tickSequence,
       updatedAt: updatedAt ?? this.updatedAt,
+      history: history ?? this.history,
     );
   }
 }

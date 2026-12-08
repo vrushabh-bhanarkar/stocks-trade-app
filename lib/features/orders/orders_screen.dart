@@ -5,6 +5,7 @@ import '../../core/constants/stock_catalog.dart';
 import '../../core/money/money.dart';
 import '../../core/theme/app_theme.dart';
 import '../../domain/models/order.dart';
+import '../../domain/models/portfolio_summary.dart';
 import '../../state/app_scope.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/stock_avatar.dart';
@@ -22,6 +23,7 @@ class OrdersScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: 16,
         title: const Text('Orders & Wallet'),
         actions: <Widget>[
           IconButton(
@@ -42,100 +44,144 @@ class OrdersScreen extends StatelessWidget {
       ),
       body: Column(
         children: <Widget>[
-          // Wallet Balance Card
+          // Hero Brokerage Wallet Card
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            padding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
             child: ValueListenableBuilder<Decimal>(
               valueListenable: portfolio.walletBalanceListenable,
               builder: (context, balance, _) {
-                return Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: <Widget>[
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: AppTheme.accentSoft,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(
-                            Icons.account_balance_wallet_outlined,
-                            color: AppTheme.accent,
-                          ),
+                return ValueListenableBuilder<PortfolioSummary>(
+                  valueListenable: portfolio.summaryListenable,
+                  builder: (context, summary, _) {
+                    final totalEquity = balance + summary.currentValue;
+                    return Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        gradient: AppTheme.heroCardGradient,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: AppTheme.accent.withValues(alpha: 0.35),
                         ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Row(
+                            children: <Widget>[
+                              Container(
+                                width: 38,
+                                height: 38,
+                                decoration: BoxDecoration(
+                                  color: AppTheme.accentSoft,
+                                  borderRadius: BorderRadius.circular(11),
+                                ),
+                                child: const Icon(
+                                  Icons.account_balance_wallet_outlined,
+                                  color: AppTheme.accent,
+                                  size: 20,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    const Text(
+                                      'AVAILABLE WALLET MARGIN',
+                                      style: TextStyle(
+                                        color: AppTheme.textMuted,
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.7,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      key: const ValueKey<String>(
+                                        'wallet_balance',
+                                      ),
+                                      MoneyMath.formatInr(balance),
+                                      style: AppTheme.tabular.copyWith(
+                                        color: AppTheme.textPrimary,
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              FilledButton(
+                                onPressed: () => OrderTicketScreen.open(
+                                  context,
+                                  symbol: StockCatalog.allSymbols.first,
+                                  onNavigateToHoldings: onNavigateToHoldings,
+                                ),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: AppTheme.accent,
+                                  foregroundColor: const Color(0xFF041421),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 10,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(11),
+                                  ),
+                                ),
+                                child: const Text(
+                                  'Trade',
+                                  style: TextStyle(fontWeight: FontWeight.w800),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: Divider(),
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: <Widget>[
                               const Text(
-                                'Available Wallet Margin',
+                                'Total Account Equity (Cash + Holdings)',
                                 style: TextStyle(
                                   color: AppTheme.textSecondary,
                                   fontSize: 12,
                                 ),
                               ),
-                              const SizedBox(height: 3),
                               Text(
-                                key: const ValueKey<String>('wallet_balance'),
-                                MoneyMath.formatInr(balance),
+                                MoneyMath.formatInr(totalEquity),
                                 style: AppTheme.tabular.copyWith(
                                   color: AppTheme.textPrimary,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w800,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                        FilledButton(
-                          onPressed: () => OrderTicketScreen.open(
-                            context,
-                            symbol: StockCatalog.allSymbols.first,
-                            onNavigateToHoldings: onNavigateToHoldings,
-                          ),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppTheme.accent,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 10,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                          child: const Text(
-                            'Trade',
-                            style: TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                        ],
+                      ),
+                    );
+                  },
                 );
               },
             ),
           ),
 
           const Padding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: EdgeInsets.fromLTRB(18, 0, 18, 8),
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
                 'ORDER HISTORY',
                 style: TextStyle(
                   color: AppTheme.textMuted,
-                  fontSize: 11,
+                  fontSize: 10.5,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.7,
                 ),
               ),
             ),
           ),
-          const Divider(),
 
           Expanded(
             child: ValueListenableBuilder<List<OrderRecord>>(
@@ -150,12 +196,11 @@ class OrdersScreen extends StatelessWidget {
                   );
                 }
 
-                return ListView.separated(
+                return ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
                   itemCount: orders.length,
-                  separatorBuilder: (_, _) => const Divider(),
                   itemBuilder: (context, index) {
-                    final order = orders[index];
-                    return _OrderRow(order: order);
+                    return _OrderRow(order: orders[index]);
                   },
                 );
               },
@@ -212,8 +257,14 @@ class _OrderRow extends StatelessWidget {
         '${ts.day.toString().padLeft(2, '0')}/${ts.month.toString().padLeft(2, '0')} '
         '${ts.hour.toString().padLeft(2, '0')}:${ts.minute.toString().padLeft(2, '0')}:${ts.second.toString().padLeft(2, '0')}';
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppTheme.border),
+      ),
       child: Row(
         children: <Widget>[
           StockAvatar(symbol: order.symbol, size: 36),
@@ -232,12 +283,16 @@ class _OrderRow extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: sideBg,
                         borderRadius: BorderRadius.circular(5),
+                        border: Border.all(
+                          color: sideColor.withValues(alpha: 0.3),
+                          width: 0.6,
+                        ),
                       ),
                       child: Text(
                         isBuy ? 'BUY' : 'SELL',
                         style: TextStyle(
                           color: sideColor,
-                          fontSize: 10.5,
+                          fontSize: 10,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -248,7 +303,7 @@ class _OrderRow extends StatelessWidget {
                       style: const TextStyle(
                         color: AppTheme.textPrimary,
                         fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ],
@@ -279,7 +334,7 @@ class _OrderRow extends StatelessWidget {
                 style: AppTheme.tabular.copyWith(
                   color: AppTheme.textPrimary,
                   fontSize: 14.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 3),
@@ -287,9 +342,9 @@ class _OrderRow extends StatelessWidget {
                 'EXECUTED',
                 style: TextStyle(
                   color: AppTheme.gain,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.4,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.5,
                 ),
               ),
             ],

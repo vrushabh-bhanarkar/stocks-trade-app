@@ -73,6 +73,9 @@ void main() {
         );
 
         // Enter valid qty 2 -> projected value updates to ₹8,400.00 & submit succeeds
+        await tester.ensureVisible(
+          find.byKey(const ValueKey<String>('order_qty_field')),
+        );
         await tester.enterText(
           find.byKey(const ValueKey<String>('order_qty_field')),
           '2',

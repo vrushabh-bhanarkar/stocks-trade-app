@@ -80,10 +80,14 @@ class OrderConfirmationScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(18),
-                child: Column(
+            Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                gradient: AppTheme.heroCardGradient,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppTheme.borderBright),
+              ),
+              child: Column(
                   children: <Widget>[
                     Row(
                       children: <Widget>[
@@ -167,7 +171,6 @@ class OrderConfirmationScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
             ),
             const SizedBox(height: 24),
             if (onViewHoldings != null) ...<Widget>[
@@ -178,7 +181,7 @@ class OrderConfirmationScreen extends StatelessWidget {
                 },
                 style: FilledButton.styleFrom(
                   backgroundColor: AppTheme.accent,
-                  foregroundColor: Colors.white,
+                  foregroundColor: const Color(0xFF041421),
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),

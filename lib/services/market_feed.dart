@@ -14,6 +14,8 @@ import '../domain/models/tick_rate.dart';
 /// Each stock symbol owns an independent [ValueNotifier<StockQuote>] so UI
 /// rows and cells rebuild strictly when their own symbol ticks.
 class MarketFeed {
+  static const int _maxHistoryLength = 28;
+
   MarketFeed({
     FeedTickRate initialRate = FeedTickRate.normal,
     Random? random,
@@ -34,6 +36,11 @@ class MarketFeed {
           lastDirection: direction,
           tickSequence: 0,
           updatedAt: now,
+          history: _seedSparkline(
+            stock.previousClose.toDouble(),
+            stock.initialPrice.toDouble(),
+            stock.symbol.hashCode,
+          ),
         ),
       );
     }
@@ -172,6 +179,7 @@ class MarketFeed {
       lastDirection: direction,
       tickSequence: current.tickSequence + 1,
       updatedAt: DateTime.now(),
+      history: _appendHistory(current.history, nextLtp.toDouble()),
     );
     _ticksInCurrentWindow++;
     _totalTicksEmitted.value = _totalTicksEmitted.value + 1;
@@ -200,6 +208,7 @@ class MarketFeed {
       lastDirection: direction,
       tickSequence: current.tickSequence + 1,
       updatedAt: DateTime.now(),
+      history: _appendHistory(current.history, rounded.toDouble()),
     );
     _totalTicksEmitted.value = _totalTicksEmitted.value + 1;
   }
@@ -233,6 +242,29 @@ class MarketFeed {
 
     final floorPrice = Decimal.one;
     return candidate < floorPrice ? floorPrice : candidate;
+  }
+
+  List<double> _appendHistory(List<double> existing, double nextVal) {
+    final next = List<double>.from(existing)..add(nextVal);
+    if (next.length > _maxHistoryLength) {
+      next.removeRange(0, next.length - _maxHistoryLength);
+    }
+    return List<double>.unmodifiable(next);
+  }
+
+  List<double> _seedSparkline(double start, double end, int seed) {
+    final r = Random(seed);
+    const count = 16;
+    final pts = <double>[];
+    for (var i = 0; i < count; i++) {
+      final t = i / (count - 1);
+      final base = start + (end - start) * t;
+      final jitter = i == 0 || i == count - 1
+          ? 0.0
+          : (r.nextDouble() - 0.5) * (start * 0.004);
+      pts.add(base + jitter);
+    }
+    return List<double>.unmodifiable(pts);
   }
 
   void dispose() {

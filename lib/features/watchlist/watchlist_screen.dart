@@ -7,14 +7,20 @@ import '../../state/app_scope.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/flash_price_text.dart';
 import '../../widgets/stock_avatar.dart';
+import '../../widgets/wallet_pill.dart';
 import '../trade/order_ticket_screen.dart';
 import 'stock_picker_sheet.dart';
 
-/// Multi-watchlist manager with drag reordering, stock removal, and live quotes.
+/// Multi-watchlist manager with drag reordering, live sparklines, and quick trade.
 class WatchlistScreen extends StatelessWidget {
-  const WatchlistScreen({super.key, this.onNavigateToHoldings});
+  const WatchlistScreen({
+    super.key,
+    this.onNavigateToHoldings,
+    this.onNavigateToOrders,
+  });
 
   final VoidCallback? onNavigateToHoldings;
+  final VoidCallback? onNavigateToOrders;
 
   @override
   Widget build(BuildContext context) {
@@ -28,8 +34,38 @@ class WatchlistScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Watchlist'),
+            titleSpacing: 16,
+            title: Row(
+              children: <Widget>[
+                Container(
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: <Color>[AppTheme.accent, AppTheme.accentIndigo],
+                    ),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                    '021',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                const Text('Watchlist'),
+              ],
+            ),
             actions: <Widget>[
+              Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: WalletBalancePill(onTap: onNavigateToOrders),
+              ),
               if (active != null)
                 IconButton(
                   tooltip: 'Add stocks',
@@ -96,14 +132,14 @@ class WatchlistScreen extends StatelessWidget {
                 )
               : Column(
                   children: <Widget>[
-                    // Watchlist selector tabs
+                    // Watchlist selector pills
                     SizedBox(
-                      height: 46,
+                      height: 48,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
-                          vertical: 4,
+                          vertical: 5,
                         ),
                         itemCount: watchlists.length,
                         separatorBuilder: (_, _) => const SizedBox(width: 8),
@@ -116,11 +152,11 @@ class WatchlistScreen extends StatelessWidget {
                               '${wl.name} (${wl.symbols.length})',
                               style: TextStyle(
                                 color: isSelected
-                                    ? Colors.white
+                                    ? const Color(0xFF041421)
                                     : AppTheme.textSecondary,
                                 fontWeight: isSelected
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
+                                    ? FontWeight.w800
+                                    : FontWeight.w600,
                                 fontSize: 12.5,
                               ),
                             ),
@@ -128,8 +164,12 @@ class WatchlistScreen extends StatelessWidget {
                             selectedColor: AppTheme.accent,
                             backgroundColor: AppTheme.surface,
                             side: BorderSide(
-                              color:
-                                  isSelected ? AppTheme.accent : AppTheme.border,
+                              color: isSelected
+                                  ? AppTheme.accent
+                                  : AppTheme.border,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
                             ),
                             showCheckmark: false,
                             onSelected: (_) =>
@@ -167,17 +207,29 @@ class WatchlistScreen extends StatelessWidget {
                                   ),
                                   child: Row(
                                     children: <Widget>[
-                                      Text(
-                                        '${active.symbols.length} / ${StockCatalog.stocks.length} stocks',
-                                        style: const TextStyle(
-                                          color: AppTheme.textMuted,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppTheme.surfaceElevated,
+                                          borderRadius:
+                                              BorderRadius.circular(6),
+                                        ),
+                                        child: Text(
+                                          '${active.symbols.length} / ${StockCatalog.stocks.length} TICKERS',
+                                          style: const TextStyle(
+                                            color: AppTheme.textSecondary,
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 0.5,
+                                          ),
                                         ),
                                       ),
                                       const Spacer(),
                                       const Text(
-                                        'Drag to reorder • Tap to trade',
+                                        'Drag handle to reorder • Tap to trade',
                                         style: TextStyle(
                                           color: AppTheme.textMuted,
                                           fontSize: 11.5,
@@ -191,6 +243,7 @@ class WatchlistScreen extends StatelessWidget {
                                     key: ValueKey<String>(
                                       'reorder_list_${active.id}',
                                     ),
+                                    padding: const EdgeInsets.only(bottom: 16),
                                     buildDefaultDragHandles: false,
                                     itemCount: active.symbols.length,
                                     onReorderItem: (oldIndex, newIndex) {
@@ -202,9 +255,11 @@ class WatchlistScreen extends StatelessWidget {
                                     },
                                     proxyDecorator: (child, index, animation) {
                                       return Material(
-                                        color: AppTheme.surfaceElevated,
-                                        elevation: 6,
-                                        borderRadius: BorderRadius.circular(12),
+                                        color: Colors.transparent,
+                                        elevation: 10,
+                                        shadowColor: AppTheme.accent
+                                            .withValues(alpha: 0.25),
+                                        borderRadius: BorderRadius.circular(14),
                                         child: child,
                                       );
                                     },
@@ -291,7 +346,7 @@ class WatchlistScreen extends StatelessWidget {
                   onPressed: submit,
                   style: FilledButton.styleFrom(
                     backgroundColor: AppTheme.accent,
-                    foregroundColor: Colors.white,
+                    foregroundColor: const Color(0xFF041421),
                   ),
                   child: Text(existing == null ? 'Create' : 'Save'),
                 ),
@@ -362,77 +417,96 @@ class _WatchlistStockRow extends StatelessWidget {
       key: ValueKey<String>('dismiss_${watchlistId}_$symbol'),
       direction: DismissDirection.endToStart,
       background: Container(
-        color: AppTheme.lossSoft,
+        margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        decoration: BoxDecoration(
+          color: AppTheme.lossSoft,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppTheme.loss.withValues(alpha: 0.4)),
+        ),
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
         child: const Icon(Icons.delete_outline_rounded, color: AppTheme.loss),
       ),
       onDismissed: (_) => onRemove(),
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(8, 12, 10, 12),
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: AppTheme.border)),
-          ),
-          child: Row(
-            children: <Widget>[
-              ReorderableDragStartListener(
-                index: index,
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                  child: Icon(
-                    Icons.drag_indicator_rounded,
-                    color: AppTheme.textMuted,
-                    size: 20,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        decoration: BoxDecoration(
+          color: AppTheme.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppTheme.border),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(14),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(6, 11, 6, 11),
+              child: Row(
+                children: <Widget>[
+                  ReorderableDragStartListener(
+                    index: index,
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 8,
+                      ),
+                      child: Icon(
+                        Icons.drag_indicator_rounded,
+                        color: AppTheme.textMuted,
+                        size: 18,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              StockAvatar(symbol: symbol, size: 36),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      symbol,
-                      style: const TextStyle(
-                        color: AppTheme.textPrimary,
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
-                      ),
+                  StockAvatar(symbol: symbol, size: 36),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          symbol,
+                          style: const TextStyle(
+                            color: AppTheme.textPrimary,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          stock?.name ?? symbol,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppTheme.textSecondary,
+                            fontSize: 11.5,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      stock?.name ?? symbol,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppTheme.textSecondary,
-                        fontSize: 12,
-                      ),
+                  ),
+                  const SizedBox(width: 8),
+                  LiveQuotePriceBlock(
+                    key: ValueKey<String>('wl_price_${watchlistId}_$symbol'),
+                    symbol: symbol,
+                    showSparkline: true,
+                    compact: true,
+                  ),
+                  IconButton(
+                    key: ValueKey<String>('remove_${watchlistId}_$symbol'),
+                    tooltip: 'Remove $symbol',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onRemove,
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      size: 17,
+                      color: AppTheme.textMuted,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              LiveQuotePriceBlock(
-                key: ValueKey<String>('wl_price_${watchlistId}_$symbol'),
-                symbol: symbol,
-              ),
-              const SizedBox(width: 4),
-              IconButton(
-                key: ValueKey<String>('remove_${watchlistId}_$symbol'),
-                tooltip: 'Remove $symbol',
-                visualDensity: VisualDensity.compact,
-                onPressed: onRemove,
-                icon: const Icon(
-                  Icons.close_rounded,
-                  size: 18,
-                  color: AppTheme.textMuted,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

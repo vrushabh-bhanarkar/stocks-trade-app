@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Compact rounded monogram badge for a stock ticker.
+/// Gradient monogram badge for a stock ticker.
 class StockAvatar extends StatelessWidget {
   const StockAvatar({
     super.key,
@@ -12,14 +12,14 @@ class StockAvatar extends StatelessWidget {
   final double size;
 
   static const List<Color> _palette = <Color>[
-    Color(0xFF3B82F6),
-    Color(0xFF10B981),
-    Color(0xFF8B5CF6),
+    Color(0xFF38BDF8),
+    Color(0xFF00E589),
+    Color(0xFF818CF8),
     Color(0xFFF59E0B),
-    Color(0xFF06B6D4),
-    Color(0xFFEC4899),
-    Color(0xFF6366F1),
-    Color(0xFF14B8A6),
+    Color(0xFF2DD4BF),
+    Color(0xFFF472B6),
+    Color(0xFF60A5FA),
+    Color(0xFFA78BFA),
   ];
 
   @override
@@ -33,17 +33,24 @@ class StockAvatar extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[
+            color.withValues(alpha: 0.24),
+            color.withValues(alpha: 0.08),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(size * 0.28),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: Text(
         label,
         style: TextStyle(
           color: color,
           fontSize: size * 0.34,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.3,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.4,
         ),
       ),
     );
